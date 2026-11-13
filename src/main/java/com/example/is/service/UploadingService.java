@@ -6,11 +6,11 @@ import com.example.is.dto.upload.OpenFileMetadataDTO;
 import com.example.is.exception.FileTooBigException;
 import com.example.is.exception.UnathorizedExcpetion;
 import com.example.is.exception.UploadingExcpetion;
+import com.example.is.exception.UploadStorageException;
 import com.example.is.repository.UploadFileRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.time.Duration;
 import java.time.Instant;
@@ -25,11 +25,14 @@ public class UploadingService {
     private final UploadFileRepository uploadFileRepository;
 
     private final UploadPartTransactionService partTransactions;
+    private final UploadFileCoordinateService coordinator;
 
-    public UploadingService(FileStorageService fileStorageService, UploadFileRepository uploadFileRepository, UploadPartTransactionService partTransactions) {
+    public UploadingService(FileStorageService fileStorageService, UploadFileRepository uploadFileRepository,
+                            UploadPartTransactionService partTransactions, UploadFileCoordinateService coordinator) {
         this.fileStorageService = fileStorageService;
         this.uploadFileRepository = uploadFileRepository;
         this.partTransactions = partTransactions;
+        this.coordinator = coordinator;
     }
 
     private String getObjectKey(String user) {
@@ -59,31 +62,12 @@ public class UploadingService {
         int chunkCount = chunked ? (int) ((fileSize - 1) / CHUNK_SIZE + 1) : 0;
         var objectKey = getObjectKey(user);
 
-        UploadFileEntity uploadFileEntity = new UploadFileEntity();
-
-        uploadFileEntity.setFileName(filename);
-        uploadFileEntity.setOwner(user);
-        uploadFileEntity.setStatus(UploadFileStatus.UPLOADING);
-        uploadFileEntity.setExpired(Instant.now().plus(UPLOAD_TIMEOUT));
-        uploadFileEntity.setObjectKey(objectKey);
-        uploadFileEntity.setExpectedSize(fileSize);
-        uploadFileEntity.setChunkSize(chunked ? CHUNK_SIZE : null);
-
-        if (chunked) {
-            var s3UploadId = fileStorageService.startMultipartUpload(objectKey);
-            uploadFileEntity.setS3UploadId(s3UploadId);
-        }
-        UploadFileEntity saved;
+        var saved = partTransactions.createIntent(filename, user, objectKey, fileSize, chunked ? CHUNK_SIZE : null);
         try {
-            saved = uploadFileRepository.save(uploadFileEntity);
+            String s3UploadId = chunked ? fileStorageService.startMultipartUpload(objectKey) : null;
+            partTransactions.activateUpload(saved.getId(), s3UploadId);
         } catch (RuntimeException e) {
-            if (chunked) {
-                try {
-                    fileStorageService.abortMultipartUpload(objectKey, uploadFileEntity.getS3UploadId());
-                } catch (Exception abortError) {
-                    e.addSuppressed(abortError);
-                }
-            }
+            coordinator.compensateUpload(saved.getId(), e);
             throw e;
         }
         return new OpenFileMetadataDTO(saved.getId(), chunked, saved.getChunkSize(), chunkCount);
@@ -143,29 +127,17 @@ public class UploadingService {
             }
         }
 
+        partTransactions.prepareObjectUpload(uploadId, user, file.getSize());
         try {
             try (InputStream inputStream = file.getInputStream()) {
                 fileStorageService.uploadObject(uploadFile.getObjectKey(), inputStream, file.getSize());
             }
 
-            uploadFile.setSize(file.getSize());
+            partTransactions.confirmObjectUpload(uploadId);
         } catch (Exception e) {
-            try {
-                uploadFile.setStatus(UploadFileStatus.TO_DELETE);
-                uploadFileRepository.save(uploadFile);
-            } catch (Exception markError) {
-                e.addSuppressed(markError);
-            }
-            try {
-                fileStorageService.deleteFile(uploadFile.getObjectKey());
-                uploadFileRepository.delete(uploadFile);
-            } catch (Exception cleanupError) {
-                e.addSuppressed(cleanupError);
-            }
-            throw new UploadingExcpetion("Не удалось сохранить файл", e);
+            coordinator.compensateUpload(uploadId, e);
+            throw new UploadStorageException("Не удалось сохранить файл", e);
         }
-        uploadFile.setExpired(Instant.now().plus(UPLOAD_TIMEOUT));
-        uploadFileRepository.save(uploadFile);
     }
 
     private void uploadChunk(UploadFileEntity uploadFile, MultipartFile file, int chunkId, String user) {
@@ -177,13 +149,8 @@ public class UploadingService {
                 throw new UploadingExcpetion("Хранилище не вернуло ETag");
             }
         } catch (Exception e) {
-            try {
-                partTransactions.markForDeletion(uploadFile.getId());
-                fileStorageService.abortMultipartUpload(uploadFile.getObjectKey(), uploadFile.getS3UploadId());
-            } catch (Exception cleanupError) {
-                e.addSuppressed(cleanupError);
-            }
-            throw new UploadingExcpetion("Не удалось загрузить часть", e);
+            coordinator.compensateUpload(uploadFile.getId(), e);
+            throw new UploadStorageException("Не удалось загрузить часть", e);
         }
 
         partTransactions.confirm(uploadFile.getId(), partId, etag, Instant.now().plus(UPLOAD_TIMEOUT));
@@ -194,7 +161,24 @@ public class UploadingService {
         if (plan == null) {
             return;
         }
-        fileStorageService.completeMultipartUpload(plan.objectKey(), plan.s3UploadId(), plan.parts());
+        completeUpload(uploadId, plan);
+    }
+
+    public boolean recoverExpiredCompletion(int uploadId, Instant now) {
+        var plan = partTransactions.prepareExpiredCompletion(uploadId, now);
+        if (plan == null) {
+            return false;
+        }
+        completeUpload(uploadId, plan);
+        return true;
+    }
+
+    private void completeUpload(int uploadId, UploadPartTransactionService.CompletionPlan plan) {
+        try {
+            fileStorageService.completeMultipartUpload(plan.objectKey(), plan.s3UploadId(), plan.parts(), plan.expectedSize());
+        } catch (RuntimeException failure) {
+            throw new UploadStorageException("Не удалось завершить загрузку. Сервер повторит попытку автоматически", failure);
+        }
         partTransactions.finishCompletion(uploadId);
     }
 }

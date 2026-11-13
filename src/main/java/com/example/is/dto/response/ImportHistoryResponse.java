@@ -9,5 +9,9 @@ public record ImportHistoryResponse(
         String username,
         Integer importedObjectsCount,
         Instant createdAt,
-        ImportHistoryStatus status) {
+        ImportHistoryStatus status,
+        Integer uploadId,
+        String errorMessage,
+        String filename,
+        boolean downloadAvailable) {
 }

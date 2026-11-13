@@ -7,7 +7,7 @@
   </nav>
   <div class="actions">
     <input #fileInput type="file" accept=".json,application/json" hidden (change)="chooseFile($event)" />
-    <button type="button" (click)="fileInput.click()" [disabled]="uploading()">{{ uploading() ? 'Импорт…' : 'Импорт JSON' }}</button>
+    <button type="button" (click)="fileInput.click()" [disabled]="uploading()">{{ uploading() ? (imports.uploadProgress() === 100 ? 'Запуск импорта…' : 'Загрузка… ' + (imports.uploadProgress() ?? 0) + '%') : 'Импорт JSON' }}</button>
     <button type="button" (click)="imports.historyOpen.set(!imports.historyOpen())" [attr.aria-expanded]="imports.historyOpen()" aria-controls="import-history">История</button>
       <div class="user-menu">
         <button class="user-button" type="button" [title]="user.username" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="user-dropdown"><span>{{ user.username }}</span><span aria-hidden="true">▾</span></button>

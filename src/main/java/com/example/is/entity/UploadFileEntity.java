@@ -35,6 +35,14 @@ public class UploadFileEntity {
 
     private Instant expired;
 
+    private String processingToken;
+    private Instant leaseUntil;
+
+    public String getProcessingToken() { return processingToken; }
+    public void setProcessingToken(String processingToken) { this.processingToken = processingToken; }
+    public Instant getLeaseUntil() { return leaseUntil; }
+    public void setLeaseUntil(Instant leaseUntil) { this.leaseUntil = leaseUntil; }
+
     @OneToMany(mappedBy = "upload", cascade = CascadeType.REMOVE)
     private List<UploadPartEntity> parts = new ArrayList<>();
 

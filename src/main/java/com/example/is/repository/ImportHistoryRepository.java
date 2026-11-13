@@ -10,10 +10,12 @@ import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 
 @Repository
 public interface ImportHistoryRepository extends JpaRepository<ImportHistory, Long> {
+    Optional<ImportHistory> findByUploadedFile_Id(int uploadId);
 
     @Query("""
         SELECT h

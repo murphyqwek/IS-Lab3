@@ -16,6 +16,14 @@ public interface UploadFileRepository extends JpaRepository<UploadFileEntity, In
     @Query("select f from UploadFileEntity f where f.id = :id")
     Optional<UploadFileEntity> findForUpdate(@Param("id") int id);
 
+    @Query(value = "select * from upload_file_entity where id = :id for update skip locked", nativeQuery = true)
+    Optional<UploadFileEntity> findAvailableForUpdate(@Param("id") int id);
+
+    @Query("select f.id from UploadFileEntity f where f.status = :status and f.expired > :now "
+            + "and (f.processingToken is null or f.leaseUntil <= :now) order by f.id")
+    List<Integer> findReadyForImport(@Param("status") UploadFileStatus status, @Param("now") Instant now,
+                                    org.springframework.data.domain.Pageable pageable);
+
     @Query("select f.id from UploadFileEntity f where f.expired <= :now and f.status in :statuses order by f.expired")
     List<Integer> findExpiredIds(@Param("now") Instant now, @Param("statuses") List<UploadFileStatus> statuses);
 }

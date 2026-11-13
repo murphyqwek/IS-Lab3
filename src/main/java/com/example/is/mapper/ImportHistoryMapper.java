@@ -12,7 +12,13 @@ public class ImportHistoryMapper {
                 history.getUsername(),
                 history.getImportedObjectsCount(),
                 history.getCreatedAt(),
-                history.getStatus()
+                history.getStatus(),
+                history.getUploadedFile() == null ? null : history.getUploadedFile().getId(),
+                history.getErrorMessage(),
+                history.getUploadedFile() == null ? null : history.getUploadedFile().getFileName(),
+                history.getStatus() == com.example.is.entity.ImportHistoryStatus.SUCCESS
+                        && history.getUploadedFile() != null
+                        && history.getUploadedFile().getStatus() == com.example.is.entity.UploadFileStatus.IMPORTED
         );
     }
 }

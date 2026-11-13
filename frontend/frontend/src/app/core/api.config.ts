@@ -3,6 +3,7 @@ export const API_CONFIG = {
   register: '/api/auth/register',
   logout: '/api/auth/logout',
   import: '/api/import',
+  uploading: '/api/uploading',
   history: '/api/history',
 
   tickets: '/api/tickets',

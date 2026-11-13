@@ -27,6 +27,22 @@ public class ImportHistory {
     @Column(nullable = false)
     private ImportHistoryStatus status;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "uploaded_file_id", unique = true)
+    private UploadFileEntity uploadedFile;
+
+    @Column(length = 1000)
+    private String errorMessage;
+    private Integer failureHttpStatus;
+
+    public Integer getFailureHttpStatus() { return failureHttpStatus; }
+    public void setFailureHttpStatus(Integer failureHttpStatus) { this.failureHttpStatus = failureHttpStatus; }
+
+    public UploadFileEntity getUploadedFile() { return uploadedFile; }
+    public void setUploadedFile(UploadFileEntity uploadedFile) { this.uploadedFile = uploadedFile; }
+    public String getErrorMessage() { return errorMessage; }
+    public void setErrorMessage(String errorMessage) { this.errorMessage = errorMessage; }
+
     @PrePersist
     private void onCreate() {
         createdAt = Instant.now();

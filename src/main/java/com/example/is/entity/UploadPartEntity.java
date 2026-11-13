@@ -19,7 +19,6 @@ public class UploadPartEntity {
     @Column(name = "part_number", nullable = false)
     private long partNumber;
 
-    // Null while the part is reserved but has not been confirmed by storage.
     @Column(nullable = true)
     private String etag;
 

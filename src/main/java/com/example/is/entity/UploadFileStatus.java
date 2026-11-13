@@ -4,6 +4,11 @@ public enum UploadFileStatus {
     CREATING,
     UPLOADED,
     UPLOADING,
+    STORING,
     COMPLETING,
-    TO_DELETE
+    IMPORTING,
+    IMPORTED,
+    IMPORT_FAILED,
+    TO_DELETE,
+    DELETED
 }

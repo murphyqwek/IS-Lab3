@@ -11,6 +11,10 @@ minio:
   bucket: files
 
 spring:
+    task:
+      scheduling:
+        pool:
+          size: 2
     servlet:
       multipart:
         max-file-size: 32MB
@@ -28,6 +32,7 @@ spring:
         max-total: 2
         min-idle: 1
         max-idle: 2
+        max-wait-millis: 10000
         test-on-borrow: true
 
     jpa:

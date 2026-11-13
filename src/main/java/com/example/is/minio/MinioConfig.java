@@ -17,7 +17,8 @@ public class MinioConfig {
     public S3Client s3Client(
             @Value("${minio.endpoint}") String endpoint,
             @Value("${minio.access-key}") String accessKey,
-            @Value("${minio.secret-key}") String secretKey
+            @Value("${minio.secret-key}") String secretKey,
+            @Value("${minio.api-call-timeout-seconds:120}") long timeoutSeconds
     ) {
         AwsBasicCredentials credentials = AwsBasicCredentials.create(accessKey, secretKey);
 
@@ -26,6 +27,8 @@ public class MinioConfig {
                 .credentialsProvider(StaticCredentialsProvider.create(credentials))
                 .region(Region.US_EAST_1)
                 .forcePathStyle(true)
+                .overrideConfiguration(config -> config.apiCallTimeout(java.time.Duration.ofSeconds(timeoutSeconds))
+                        .apiCallAttemptTimeout(java.time.Duration.ofSeconds(Math.min(30, timeoutSeconds))))
                 .build();
     }
 }

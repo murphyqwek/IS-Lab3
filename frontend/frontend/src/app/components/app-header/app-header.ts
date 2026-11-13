@@ -30,7 +30,7 @@ export class AppHeaderComponent implements OnDestroy {
       error: error => this.imports.notice.set({ text: this.errors.message(error), error: true }),
     });
   }
-  async chooseFile(event: Event): Promise<void> {
+  chooseFile(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
@@ -38,13 +38,6 @@ export class AppHeaderComponent implements OnDestroy {
     const error = validateImportFile(file);
     if (error) { this.imports.notice.set({ text: error, error: true }); return; }
     this.uploading.set(true);
-    try {
-      if (!(await file.text()).trim()) throw new Error('Файл не содержит данных: только пробельные символы');
-    } catch (error) {
-      this.uploading.set(false);
-      this.imports.notice.set({ text: this.errors.message(error), error: true });
-      return;
-    }
     this.imports.upload(file).pipe(finalize(() => { this.uploading.set(false); this.imports.revision.update(v => v + 1); })).subscribe({
       next: () => { this.imports.notice.set({ text: 'Файл отправлен на импорт. Результат доступен в истории', error: false }); this.imports.historyOpen.set(true); },
       error: error => this.imports.notice.set({ text: this.errors.message(error), error: true }),

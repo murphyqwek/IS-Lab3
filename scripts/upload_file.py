@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Upload a file to the application's upload API using a login session."""
 
 import argparse
 import getpass
@@ -33,7 +32,6 @@ def upload_part(opener, base_url, upload_id, path, number, data, chunked):
     if chunked:
         fields["chunkId"] = str(number)
 
-    # The server does not use the multipart filename; a fixed name avoids header injection.
     content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
     pieces = []
     for name, value in fields.items():
@@ -80,7 +78,7 @@ def upload_file(opener, base_url, path):
         request(opener, f"{base_url}/api/uploading/{upload_id}/complete", data=b"")
     except (RuntimeError, OSError) as exc:
         raise RuntimeError(f"Загрузка {upload_id} не завершена: {exc}") from exc
-    print(f"Загрузка {upload_id} завершена")
+    print(f"Загрузка {upload_id} завершена, файл принят на обработку. Результат — в истории импорта.")
 
 
 def main():

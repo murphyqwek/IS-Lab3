@@ -31,7 +31,6 @@ public class SecurityConfig {
 
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
-        // Статика — вне цепочки Security
         return web -> web.ignoring().requestMatchers(
                 "/favicon.ico",
                 "/assets/**",

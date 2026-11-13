@@ -17,6 +17,7 @@ public class GlobalFileImportExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<?> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Файл слишком большой - максимальный размер загружаемого файла не может превышать 1 мб"));
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(Map.of("message", "Размер файла или части превышает допустимый предел"));
     }
 }

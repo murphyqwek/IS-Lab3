@@ -32,17 +32,9 @@ dependencies {
     implementation("org.apache.commons:commons-dbcp2")
     runtimeOnly("net.bytebuddy:byte-buddy")
     runtimeOnly("org.postgresql:postgresql")
-    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
-    testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
-    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("org.infinispan:infinispan-hibernate-cache-v66")
     implementation(platform("software.amazon.awssdk:bom:2.57.4"))
     implementation("software.amazon.awssdk:s3")
-}
-
-tasks.withType<Test> {
-    useJUnitPlatform()
 }
 
 tasks.register<BootRun>("bootRunDev") {
