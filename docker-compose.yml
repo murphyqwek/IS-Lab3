@@ -23,8 +23,8 @@ services:
       MINIO_ROOT_PASSWORD: miniopassword
 
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "27221:9000"
+      - "27223:9001"
     volumes:
       - minio_data:/data
     restart: unless-stopped

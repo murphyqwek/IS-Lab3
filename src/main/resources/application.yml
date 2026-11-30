@@ -1,5 +1,5 @@
 server:
-  port: 2720
+  port: 27222
   servlet:
     session:
       timeout: 30m
@@ -45,5 +45,6 @@ spring:
             use_second_level_cache: true
             use_query_cache: true
             region.factory_class: infinispan
+            infinispan.cfg: org/infinispan/hibernate/cache/commons/builder/infinispan-configs-local.xml
           format_sql: true
           generate_statistics: true

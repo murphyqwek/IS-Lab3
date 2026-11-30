@@ -6,6 +6,9 @@ button { border: 1px solid #ffffff70; background: transparent; cursor: pointer; 
 button:disabled { opacity: .6; cursor: wait; }
 nav a:hover,nav a.active,button:hover { background: #0002; }
 button:focus-visible,a:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.statistics-switch { display: inline-flex; align-items: center; gap: 7px; }
+.statistics-switch__dot { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: #e5e7eb; }
+.statistics-switch--enabled .statistics-switch__dot { background: #7cff7c; box-shadow: 0 0 0 2px #ffffff30; }
 .user-menu { position: relative; min-width: 0; }
 .user-button { display: flex; gap: 8px; max-width: 200px; }
 .user-button span:first-child { overflow: hidden; text-overflow: ellipsis; }
@@ -15,4 +18,5 @@ button:focus-visible,a:focus-visible { outline: 3px solid white; outline-offset:
 .dot { display: block; width: 9px; height: 9px; border-radius: 50%; background: #555; }
 .online .dot { background: #7cff7c; }
 @media(max-width: 1000px) { header { flex-wrap: wrap; padding: 10px 12px; gap: 8px; } nav { width: 100%; overflow-x: auto; } .actions { width: 100%; justify-content: flex-end; } .user-button { max-width: 160px; } nav a,button { padding: 8px; font-size: 12px; } }
+@media(max-width: 600px) { .actions { flex-wrap: wrap; } }
 @media(max-width: 400px) { .user-button { max-width: 90px; } .socket-state { display: none; } }

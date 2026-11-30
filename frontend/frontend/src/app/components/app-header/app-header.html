@@ -1,23 +1,41 @@
 <header>
   @if (auth.user(); as user) {
-  <nav aria-label="Главное меню">
-    <a routerLink="/tickets" routerLinkActive="active">Билеты</a>
-    <a routerLink="/references" routerLinkActive="active">Справочники</a>
-    <a routerLink="/operations" routerLinkActive="active">Спец. операции</a>
-  </nav>
-  <div class="actions">
-    <input #fileInput type="file" accept=".json,application/json" hidden (change)="chooseFile($event)" />
-    <button type="button" (click)="fileInput.click()" [disabled]="uploading()">{{ uploading() ? (imports.uploadProgress() === 100 ? 'Запуск импорта…' : 'Загрузка… ' + (imports.uploadProgress() ?? 0) + '%') : 'Импорт JSON' }}</button>
-    <button type="button" (click)="imports.historyOpen.set(!imports.historyOpen())" [attr.aria-expanded]="imports.historyOpen()" aria-controls="import-history">История</button>
+    <nav aria-label="Главное меню">
+      <a routerLink="/tickets" routerLinkActive="active">Билеты</a>
+      <a routerLink="/references" routerLinkActive="active">Справочники</a>
+      <a routerLink="/operations" routerLinkActive="active">Спец. операции</a>
+    </nav>
+    <div class="actions">
+      <input #fileInput type="file" accept=".json,application/json" hidden (change)="chooseFile($event)" />
+      <button type="button" (click)="fileInput.click()" [disabled]="uploading()">
+        {{ uploading() ? (imports.uploadProgress() === 100 ? 'Запуск импорта…' : 'Загрузка… ' + (imports.uploadProgress() ?? 0) + '%') : 'Импорт JSON' }}
+      </button>
+      <button type="button" (click)="imports.historyOpen.set(!imports.historyOpen())"
+              [attr.aria-expanded]="imports.historyOpen()" aria-controls="import-history">
+        История
+      </button>
+      <button type="button" class="statistics-switch"
+              [class.statistics-switch--enabled]="statisticsEnabled() === true"
+              [attr.aria-pressed]="statisticsEnabled() === null ? null : statisticsEnabled()"
+              [disabled]="statisticsBusy()" (click)="toggleStatistics()">
+        <span class="statistics-switch__dot" aria-hidden="true"></span>
+        {{ statisticsBusy() ? 'Статистика: загрузка…' : statisticsEnabled() === null
+          ? 'Статистика: проверить' : statisticsEnabled() ? 'Статистика: вкл.' : 'Статистика: выкл.' }}
+      </button>
       <div class="user-menu">
-        <button class="user-button" type="button" [title]="user.username" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="user-dropdown"><span>{{ user.username }}</span><span aria-hidden="true">▾</span></button>
+        <button class="user-button" type="button" [title]="user.username"
+                (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="user-dropdown">
+          <span>{{ user.username }}</span><span aria-hidden="true">▾</span>
+        </button>
         @if (menuOpen()) {
           <div id="user-dropdown" class="dropdown">
             <p>{{ user.username }}</p>
-            <button type="button" (click)="logout()" [disabled]="loggingOut()">{{ loggingOut() ? 'Выход…' : 'Выйти' }}</button>
+            <button type="button" (click)="logout()" [disabled]="loggingOut()">
+              {{ loggingOut() ? 'Выход…' : 'Выйти' }}
+            </button>
           </div>
         }
       </div>
-  </div>
+    </div>
   }
 </header>
